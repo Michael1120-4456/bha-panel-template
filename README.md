@@ -1,5 +1,7 @@
 # BHA Panel Template
 
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![Release](https://img.shields.io/badge/release-v1.0.0-blue.svg) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-read--only-41BDF5.svg)
+
 深色、只读的 Home Assistant 总览面板模板。**零前端框架、零 CDN、零构建**，一个 HTML + 一个配置文件 + 一个示例数据文件即可运行，通过 HA 原生 `iframe` 卡片挂载。
 
 ## 特性

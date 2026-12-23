@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BHA Panel</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--fg:#e6edf3;--muted:#8b949e;--border:#30363d;--blue:#58a6ff;--green:#3fb950;--amber:#d29922;--red:#f85149;--blue-bg:#13263d;--green-bg:#122b1d;--amber-bg:#2b2210;--red-bg:#301c1c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg);font-size:13px;line-height:1.6;padding:10px 20px;max-width:1280px;margin:0 auto}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.header h1{font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px}
+.fresh{font-size:12px;color:var(--muted)}
+.fresh b{color:var(--green);font-weight:500}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:10px;height:28px;align-items:center}
+.tab{padding:4px 12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);font-size:13px}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:500}
+.page{display:none}.page.active{display:block}
+.topbar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+.counter{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.counter .lbl{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.counter .num{font-size:21px;font-weight:600;margin-top:2px}
+.counter .sub{font-size:11px;color:var(--muted)}
+.counter.ok .num{color:var(--green)}.counter.warn .num{color:var(--amber)}.counter.err .num{color:var(--red)}
+.mainrow{display:grid;grid-template-columns:1.55fr 1fr;gap:10px;margin-bottom:10px}
+.mapbox{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;overflow:hidden}
+.mapbox h3,.side h3{font-size:13px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;justify-content:space-between}
+.mapbox iframe{width:100%;height:270px;border:0;border-radius:8px;background:var(--bg)}
+.side{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.card h3{font-size:13px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px;justify-content:space-between}
+.card .sub{font-size:12px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:12px;margin-top:4px}
+.kv div{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 8px}
+.kv span{color:var(--muted);margin-right:4px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:500;white-space:nowrap}
+.b-ok{background:var(--green-bg);color:var(--green)}.b-warn{background:var(--amber-bg);color:var(--amber)}.b-err{background:var(--red-bg);color:var(--red)}.b-info{background:var(--blue-bg);color:var(--blue)}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:180px;padding:7px 11px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--card);color:var(--fg)}
+.toolbar button{padding:7px 13px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer;font-size:12px}
+.toolbar button:hover{border-color:var(--blue);color:var(--blue)}
+.toolbar button.on{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.alert{margin-top:10px;background:var(--amber-bg);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:12px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.alert .tag{color:var(--amber);font-weight:600;white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.panel h3{font-size:14px;font-weight:600;margin-bottom:10px}
+.legend{display:flex;gap:16px;font-size:11px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}
+.two{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.foot{font-size:11px;color:var(--muted);margin-top:14px;text-align:center}
+@media(max-width:900px){.topbar{grid-template-columns:repeat(2,1fr)}.mainrow,.grid,.two{grid-template-columns:1fr}}
+.devsec{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.devsec h3{font-size:13px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.devlist{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.devrow{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:12px;min-width:0}
+.devrow input{accent-color:var(--blue);cursor:pointer}
+.devrow .dn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.devrow .dv{color:var(--muted);font-size:11px;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.devrow.bad{border-color:var(--amber)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:4px 10px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--muted);cursor:pointer;font-size:11px}
+.chip.on{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
+@media(max-width:900px){.devlist{grid-template-columns:1fr}}
+.netsec{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.netsec h3{font-size:13px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.netsec .hint,.topobox .hint{font-size:11px;color:var(--muted);font-weight:400}
+.netrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.node{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.node b{font-weight:600}.node .meta{color:var(--muted);font-size:11px}
+.ssidrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.arpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.arp{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:11px}
+.arp .an{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arp .am{color:var(--muted);font-family:monospace}
+@media(max-width:900px){.netrow,.arpgrid{grid-template-columns:1fr}}
+.topobox{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.topobox h3{font-size:13px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topobox .scroll{overflow-x:auto}
+.topobox svg{display:block;min-width:760px;width:100%;max-width:100%}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>🏠 <span id="appTitle">BHA 面板</span> <span class="badge b-info" id="appBadge">深色 · 只读</span></h1>
+<div class="fresh">动态刷新 · <b id="freshTime">载入中…</b></div>
+</div>
+<div class="tabs">
+<div class="tab active" onclick="switchTab('main',this)">总览</div>
+<div class="tab" onclick="switchTab('devices',this)">设备（按类型）</div>
+<div class="tab" onclick="switchTab('trend',this)">趋势</div>
+</div>
+
+<div id="main" class="page active">
+<div class="topbar">
+<div class="counter ok"><div class="lbl"><span id="lWeather">室外天气</span><span class="badge b-info">实时</span></div><div class="num"><span id="wTemp">--</span>°C</div><div class="sub">湿度 <b id="wHum">--</b>% · <b id="wCond">--</b> · <b id="wPres">--</b>hPa</div></div>
+<div class="counter ok"><div class="lbl" id="lIndoor">室内温湿度</div><div class="num"><span id="iTemp">--</span>°C</div><div class="sub">相对湿度 <b id="iHum">--</b>%</div></div>
+<div class="counter ok"><div class="lbl" id="lHa">HA 实体在线</div><div class="num"><span id="haAvail">--</span></div><div class="sub">总 <b id="haTotal">--</b> · 不可用 <b id="haUn">--</b> · 未知 <b id="haUk">--</b></div></div>
+<div class="counter ok"><div class="lbl" id="lNas">NAS 宿主</div><div class="num"><span id="nasC">--</span> 容器</div><div class="sub">内存 <b id="nasMem">--</b> · 空余 <b id="nasDisk">--</b></div></div>
+</div>
+
+<div class="mainrow" id="mainrow">
+<div class="mapbox" id="mapbox">
+<h3><span>🗺️ <span id="lMap">位置示意图</span></span><span class="badge b-info" id="mapSrc">示例瓦片</span></h3>
+<iframe id="mapFrame" src="/local/ha_map.html" title="位置示意图"></iframe>
+</div>
+<div class="side">
+<div class="card"><h3><span>🖥️ <span id="lNasTitle">系统状态</span></span><span class="badge b-ok">在线</span></h3>
+<div class="kv"><div><span>负载</span><b id="nasLoad">--</b></div><div><span>容器</span><b id="nasCont">--</b></div><div><span>内存可用</span><b id="nasMAv">--</b></div><div><span>磁盘空余</span><b id="nasDFree">--</b></div></div>
+</div>
+<div class="card" id="coffeeCard"><h3><span>☕ <span id="lCoffee">咖啡机（可选）</span></span><span class="badge b-info" id="cBadge">--</span></h3><div class="sub">今日 <b id="cToday">--</b> · 本月 <b id="cMonth">--</b> · 累计 <b id="cTotal">--</b></div></div>
+<div class="card" id="presenceCard"><h3><span>🏠 <span id="lPresence">在家 / 外出</span></span><span class="badge b-info" id="pBadge">--</span></h3><div class="sub">终端 <b id="pPhone">--</b> · 追踪器 <b id="pTracker">--</b></div></div>
+</div>
+</div>
+
+<div class="netsec">
+<h3><span>🌐 网络 / Mesh 连接</span><span class="badge b-ok" id="netBadge">--</span>
+<span class="hint" id="netHint">按 bha_data.json 动态渲染</span></h3>
+<div class="netrow" id="meshNodes"></div>
+<div class="ssidrow" id="ssidChips"></div>
+<div class="toolbar" style="margin-bottom:0">
+<input id="arpSearch" placeholder="搜索 ARP 设备 / IP / MAC" oninput="renderArp()">
+<button id="arpToggle" onclick="toggleArp()">展开 ARP 匹配</button>
+<button onclick="exportArpCsv()">导出 CSV</button>
+<button id="assocToggle" onclick="toggleAssoc()">WiFi 关联</button>
+<span class="badge b-info" id="arpCount">--</span>
+</div>
+<div id="arpList" style="display:none"></div>
+<div id="assocList" style="display:none"></div>
+</div>
+
+<div class="topobox">
+<h3><span>🔌 <span id="topoTitle">家庭网络物理拓扑</span></span><span class="badge b-ok">配置化</span><span class="hint" id="topoHint">正交 · 单上联无环路</span></h3>
+<div class="scroll"><svg id="topoSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="topo-title topo-desc">
+<title id="topo-title">家庭网络物理拓扑</title><desc id="topo-desc">由 bha_config.js 生成的可配置网络拓扑图。</desc>
+</svg></div>
+</div>
+
+<div class="toolbar">
+<input id="search" placeholder="搜索分区 / 设备" oninput="filterCards()">
+<button id="filterBtn" onclick="toggleFilter()">只看注意/异常</button>
+<button onclick="selectAll()">全选</button>
+<button onclick="exportCsv()">导出 CSV</button>
+</div>
+<div class="grid" id="cardGrid"></div>
+<div class="alert" id="alertBar"></div>
+</div>
+
+<div id="devices" class="page">
+<div class="toolbar">
+<input id="devSearch" placeholder="搜索设备 / 实体 ID" oninput="renderDevices()">
+<button id="devBadBtn" onclick="toggleDevBad()">只看异常</button>
+<button onclick="selectAllDev()">全选</button>
+<button onclick="exportDevCsv()">导出 CSV</button>
+<span class="badge b-info" id="devCount">载入中…</span>
+</div>
+<div class="chips" id="typeChips"></div>
+<div id="devSections"></div>
+</div>
+
+<div id="trend" class="page">
+<div class="panel">
+<h3>趋势示意 <span class="badge b-info">示例数据</span></h3>
+<div class="sub" id="trendNote" style="margin-bottom:8px">趋势图为示例数据，仅演示布局。</div>
+<svg viewBox="0 0 1000 160" width="100%" preserveAspectRatio="none" role="img" aria-label="示例趋势折线图">
+<line x1="0" y1="40" x2="1000" y2="40" stroke="var(--border)" stroke-width="1"/>
+<line x1="0" y1="80" x2="1000" y2="80" stroke="var(--border)" stroke-width="1"/>
+<line x1="0" y1="120" x2="1000" y2="120" stroke="var(--border)" stroke-width="1"/>
+<polyline points="0,100 100,92 200,96 300,70 400,76 500,62 600,68 700,52 800,58 900,44 1000,42" fill="none" stroke="var(--blue)" stroke-width="2"/>
+<polyline points="0,125 100,122 200,128 300,115 400,118 500,110 600,112 700,98 800,100 900,94 1000,92" fill="none" stroke="var(--green)" stroke-width="2"/>
+</svg>
+<div class="legend"><span><i style="background:var(--blue)"></i>示例序列 A</span><span><i style="background:var(--green)"></i>示例序列 B</span></div>
+</div>
+</div>
+
+<div class="foot" id="footTxt">BHA Panel Template · 只读观测层，无控制按钮 · MIT</div>
+
+<script src="/local/bha_config.js"></script>
+<script>
+const CFG = window.BHA_CONFIG || {};
+const FONT = "-apple-system,'Segoe UI','Microsoft YaHei',sans-serif";
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setTxt(id,v){const el=document.getElementById(id);if(el)el.textContent=(v===null||v===undefined||v==='')?'--':v}
+function badge(el,txt,cls){if(!el)return;el.textContent=txt;el.className='badge '+(cls||'b-info')}
+function svgText(x,y,txt,size,color,weight,anchor){return '<text x="'+x+'" y="'+y+'" fill="'+(color||'#e6edf3')+'" font-size="'+(size||10)+'"'+(weight?' font-weight="'+weight+'"':'')+' font-family="'+FONT+'"'+(anchor?' text-anchor="'+anchor+'"':'')+'>'+esc(txt)+'</text>'}
+
+function applyConfig(){
+  const L=CFG.labels||{};
+  setTxt('appTitle',CFG.title||'BHA 面板');
+  setTxt('appBadge',CFG.badge||'深色 · 只读');
+  setTxt('lWeather',L.weather||'室外天气');
+  setTxt('lIndoor',L.indoor||'室内温湿度');
+  setTxt('lHa',L.ha||'HA 实体在线');
+  setTxt('lNas',L.nas||'NAS 宿主');
+  setTxt('lNasTitle',L.nasTitle||'系统状态');
+  setTxt('lMap',L.mapTitle||'位置示意图');
+  setTxt('lCoffee',L.coffeeTitle||'咖啡机');
+  setTxt('lPresence',L.presenceTitle||'在家 / 外出');
+  setTxt('trendNote',CFG.trendNote||'趋势图为示例数据。');
+  const F=CFG.features||{};
+  if(F.coffee===false)document.getElementById('coffeeCard').style.display='none';
+  if(F.presence===false)document.getElementById('presenceCard').style.display='none';
+  if(F.map===false)document.getElementById('mapbox').style.display='none';
+  if(CFG.mapUrl)document.getElementById('mapFrame').src=CFG.mapUrl;
+  const T=CFG.topology||{};
+  setTxt('topoTitle',T.title||'家庭网络物理拓扑');
+  setTxt('topoHint',T.hint||'配置化拓扑');
+  if(T.viewBox){const s=document.getElementById('topoSvg');s.setAttribute('viewBox',T.viewBox)}
+  renderTopologyBase(T);
+  renderSummaryCards();
+  renderAlert();
+}
+
+function renderTopologyBase(T){
+  const svg=document.getElementById('topoSvg');
+  let out='<defs><marker id="topo-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8b949e"/></marker></defs>';
+  out+='<rect x="0" y="0" width="760" height="300" rx="8" fill="#0d1117"/>';
+  (T.edges||[]).forEach(e=>{
+    out+= e.type==='path'
+      ? '<path d="'+esc(e.d)+'" fill="none" stroke="#8b949e" stroke-width="1.2" marker-end="url(#topo-arrow)"/>'
+      : '<line x1="'+e.x1+'" y1="'+e.y1+'" x2="'+e.x2+'" y2="'+e.y2+'" stroke="#8b949e" stroke-width="1.2"'+(e.label?' marker-end="url(#topo-arrow)"':'')+'/>';
+    if(e.label){out+='<rect x="'+(e.lx-20)+'" y="'+(e.ly-9)+'" width="40" height="12" rx="2" fill="#0d1117"/>'+svgText(e.lx,e.ly,e.label,10,'#8b949e',null,'middle')}
+  });
+  (T.nodes||[]).forEach(n=>{
+    const stroke=n.primary?'#58a6ff':'#30363d';
+    out+='<g id="topo-node-'+esc(n.id)+'"><rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+n.h+'" rx="6" fill="#161b22" stroke="'+stroke+'" stroke-width="'+(n.primary?'1.6':'1')+'"/>';
+    if(n.tag){out+='<rect x="'+(n.x+8)+'" y="'+(n.y+8)+'" width="44" height="12" rx="2" fill="#13263d"/>'+svgText(n.x+30,n.y+17,n.tag,9,'#58a6ff',null,'middle')}
+    const dot=n.dataKey;
+    const tx=dot?n.x+28:n.x+8;
+    if(dot)out+='<circle id="topo-dot-'+esc(n.id)+'" cx="'+(n.x+16)+'" cy="'+(n.y+n.h/2)+'" r="4" fill="#3fb950"/>';
+    let nameY=n.h<=60?(n.y+24):(n.y+40);
+    out+=svgText(tx,nameY,n.name,12,'#e6edf3','600');
+    out+=svgText(tx,nameY+14,n.line1||'',10,'#8b949e');
+    if(n.line2)out+=svgText(tx,nameY+26,n.line2,10,'#8b949e');
+    if(dot)out+='<text id="topo-ip-'+esc(n.id)+'" x="'+tx+'" y="'+(nameY+(n.h<=60?26:38))+'" fill="#8b949e" font-size="10" font-family="'+FONT+'"></text>';
+    out+='</g>';
+  });
+  svg.innerHTML=out;
+}
+
+function renderTopoStatus(nodes){
+  const T=CFG.topology||{};
+  (T.nodes||[]).forEach(n=>{
+    if(!n.dataKey)return;
+    const m=(nodes||[]).find(x=>x.name===n.dataKey);
+    if(!m)return;
+    const dot=document.getElementById('topo-dot-'+n.id),ip=document.getElementById('topo-ip-'+n.id);
+    if(dot)dot.setAttribute('fill',m.state==='在线'?'#3fb950':'#d29922');
+    if(ip)ip.textContent=m.ip+' · '+(m.role||'Mesh');
+  });
+}
+
+function renderSummaryCards(){
+  const box=document.getElementById('cardGrid');
+  box.innerHTML=(CFG.summaryCards||[]).map(c=>{
+    const cls=c.status==='warn'?'b-warn':c.status==='err'?'b-err':c.status==='info'?'b-info':'b-ok';
+    const label=c.status==='warn'?'注意':c.status==='err'?'异常':c.status==='info'?'信息':'正常';
+    return '<div class="card" data-status="'+esc(c.status||'ok')+'"><h3>'+esc(c.title)+' <span class="badge '+cls+'">'+label+'</span></h3>'+
+      (c.lines||[]).map(l=>'<div class="sub">'+esc(l)+'</div>').join('')+'</div>';
+  }).join('');
+}
+function renderAlert(){
+  const a=CFG.alert||[];
+  const bar=document.getElementById('alertBar');
+  bar.style.display=a.length?'':'none';
+  bar.innerHTML=a.map((x,i)=>'<span'+(i===0?' class="tag"':'')+'>'+esc(x)+'</span>').join('');
+}
+
+function switchTab(id,el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));el.classList.add('active');document.getElementById(id).classList.add('active')}
+let filtered=false;
+function filterCards(){const q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('#cardGrid .card').forEach(c=>{const t=c.textContent.toLowerCase()+c.dataset.status;c.style.display=(t.includes(q)&&(!filtered||c.dataset.status!=='ok'))?'':'none'})}
+function toggleFilter(){filtered=!filtered;document.getElementById('filterBtn').classList.toggle('on',filtered);filterCards()}
+function selectAll(){document.querySelectorAll('#cardGrid .card').forEach(c=>{c.style.outline=c.style.outline?'':'2px solid var(--blue)'})}
+function exportCsv(){const rows=[['分区','状态','说明']];document.querySelectorAll('#cardGrid .card').forEach(c=>{rows.push([c.querySelector('h3').textContent.trim(),c.dataset.status,c.querySelector('.sub').textContent.trim()])});downloadCsv(rows,'BHA_面板快照_'+new Date().toISOString().slice(0,10)+'.csv')}
+function downloadCsv(rows,name){const csv=rows.map(r=>r.map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=name;a.click()}
+
+let devBad=false,devType='',cachedDev={};
+function toggleDevBad(){devBad=!devBad;document.getElementById('devBadBtn').classList.toggle('on',devBad);renderDevices()}
+function selectAllDev(){document.querySelectorAll('#devSections .devrow input').forEach(c=>{c.checked=!c.checked})}
+function exportDevCsv(){const rows=[['类型','设备','状态','实体ID']];document.querySelectorAll('#devSections .devsec').forEach(sec=>{sec.querySelectorAll('.devrow').forEach(r=>{if(r.style.display==='none')return;rows.push([sec.dataset.type,r.querySelector('.dn').textContent,r.querySelector('.dv').textContent,r.dataset.eid||''])})});downloadCsv(rows,'设备清单_'+new Date().toISOString().slice(0,10)+'.csv')}
+function renderDevices(){
+  const q=(document.getElementById('devSearch').value||'').toLowerCase();
+  const box=document.getElementById('devSections'),chips=document.getElementById('typeChips'),keys=Object.keys(cachedDev);
+  chips.innerHTML='<span class="chip'+(devType===''?' on':'')+'" onclick="setDevType(\'\')">全部 '+keys.length+' 类</span>'+
+    keys.map(k=>'<span class="chip'+(devType===k?' on':'')+'" onclick="setDevType(\''+k.replace(/'/g,"\\'")+'\')">'+esc(k)+' '+cachedDev[k].length+'</span>').join('');
+  let shown=0,html='';
+  keys.forEach(k=>{
+    if(devType&&devType!==k)return;
+    const rows=cachedDev[k].filter(d=>(!devBad||d.s==='bad')&&(String(d.n).toLowerCase().includes(q)||String(d.e||'').toLowerCase().includes(q)));
+    if(!rows.length)return;shown+=rows.length;
+    html+='<div class="devsec" data-type="'+esc(k)+'"><h3>'+esc(k)+' <span class="badge b-info">'+rows.length+'</span></h3><div class="devlist">'+
+      rows.map(d=>'<div class="devrow '+(d.s==='bad'?'bad':'')+'" data-eid="'+esc(d.e||'')+'"><input type="checkbox"><span class="dn">'+esc(d.n)+'</span><span class="dv">'+esc(d.v===''?'—':d.v)+'</span></div>').join('')+'</div></div>';
+  });
+  box.innerHTML=html||'<div class="card"><div class="sub">无匹配设备</div></div>';
+  setTxt('devCount',shown+' 项');
+}
+function setDevType(t){devType=t;renderDevices()}
+
+let cachedNet={},arpOpen=false,assocOpen=false;
+function toggleArp(){arpOpen=!arpOpen;document.getElementById('arpList').style.display=arpOpen?'':'none';document.getElementById('arpToggle').textContent=(arpOpen?'收起':'展开')+' ARP 匹配';renderArp()}
+function toggleAssoc(){assocOpen=!assocOpen;document.getElementById('assocList').style.display=assocOpen?'':'none';document.getElementById('assocToggle').textContent=(assocOpen?'收起':'展开')+' WiFi 关联';renderAssoc()}
+function renderNet(){
+  const n=cachedNet||{},nodes=n.mesh||[],ssids=(n.ax6s&&n.ax6s.ssids)||[];
+  const ok=nodes.filter(x=>x.state==='在线').length;
+  badge(document.getElementById('netBadge'),ok+'/'+nodes.length+' 在线',ok===nodes.length?'b-ok':'b-warn');
+  setTxt('netHint',n.note||'按 bha_data.json 动态渲染');
+  document.getElementById('meshNodes').innerHTML=nodes.map(x=>
+    '<div class="node"><div><b>'+esc(x.name)+'</b> <span class="badge '+(x.state==='在线'?'b-ok':'b-warn')+'">'+esc(x.state)+'</span>'+
+    '<div class="meta">'+esc(x.role)+' · '+esc(x.ip)+' · ping '+esc(x.ping)+' · ARP '+esc(x.arp||'—')+'</div></div>'+
+    '<span class="badge b-info">'+esc(x.fw||'')+'</span></div>').join('');
+  document.getElementById('ssidChips').innerHTML=ssids.map(x=>'<span class="badge b-info">'+esc(x.ssid)+' · '+esc(x.band)+' ch'+esc(x.ch)+' '+esc(x.mode)+'</span>').join('')+
+    '<span class="badge b-ok">'+esc((n.ax6s&&n.ax6s.model)||'Router')+' · ARP '+esc(n.arp_total||0)+' 条</span>';
+  setTxt('arpCount',(n.matched||[]).length+' 台匹配');
+  renderArp();renderAssoc();renderTopoStatus(nodes);
+}
+function renderArp(){
+  const box=document.getElementById('arpList');if(!box||!arpOpen)return;
+  const q=(document.getElementById('arpSearch').value||'').toLowerCase();
+  const rows=(cachedNet.matched||[]).filter(r=>(String(r.n)+' '+r.ip+' '+r.mac).toLowerCase().includes(q));
+  box.innerHTML='<div class="arpgrid">'+rows.map(r=>'<div class="arp"><input type="checkbox"><span class="an">'+esc(r.n)+' <span style="color:var(--muted)">'+esc(r.ip)+'</span></span><span class="am">'+esc(r.mac)+'</span><span class="badge b-info">'+esc(r.st)+'</span></div>').join('')+'</div>';
+}
+function renderAssoc(){
+  const box=document.getElementById('assocList');if(!box||!assocOpen)return;
+  const rows=cachedNet.assoc||[];
+  box.innerHTML='<div class="hint" style="margin:8px 0 6px">'+esc(cachedNet.assoc_at||'')+' 实采 · 直连 WiFi '+rows.length+' 台</div><div class="arpgrid">'+
+    rows.map(r=>'<div class="arp"><input type="checkbox"><span class="an">'+esc(r.name||r.mac)+' <span style="color:var(--muted)">'+esc(r.ssid)+' · '+esc(r.ip||'—')+'</span></span><span class="am">'+esc(r.dBm)+'dBm</span><span class="badge b-info">'+esc(r.rx||'—')+'/'+esc(r.tx||'—')+'</span></div>').join('')+'</div>';
+}
+function exportArpCsv(){const rows=[['设备','IP','MAC','ARP状态']];(cachedNet.matched||[]).forEach(r=>rows.push([r.n,r.ip,r.mac,r.st]));downloadCsv(rows,'ARP匹配_'+new Date().toISOString().slice(0,10)+'.csv')}
+
+async function loadLive(){
+  try{
+    const url=(CFG.dataUrl||'/local/bha_data.json')+'?t='+Date.now();
+    const r=await fetch(url,{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    setTxt('freshTime',d.updated);
+    const w=d.weather||{};setTxt('wTemp',w.temp);setTxt('wHum',w.humidity);setTxt('wCond',w.cond);setTxt('wPres',w.pressure);
+    const i=d.indoor||{};setTxt('iTemp',i.temp);setTxt('iHum',i.humidity);
+    const h=d.ha||{};setTxt('haAvail',h.available);setTxt('haTotal',h.total);setTxt('haUn',h.unavailable);setTxt('haUk',h.unknown);
+    const n=d.nas||{};setTxt('nasC',n.containers);setTxt('nasCont',n.containers);
+    setTxt('nasLoad',(n.load||[]).join(' '));
+    setTxt('nasMem',n.mem_avail_gb?n.mem_avail_gb+'GB':'--');setTxt('nasMAv',n.mem_avail_gb?n.mem_avail_gb+' / '+n.mem_total_gb+'GB':'--');
+    setTxt('nasDisk',n.disk_free_gb?n.disk_free_gb+'GB':'--');setTxt('nasDFree',n.disk_free_gb?n.disk_free_gb+' / '+n.disk_total_gb+'GB':'--');
+    const c=d.coffee||{};setTxt('cToday',c.today);setTxt('cMonth',c.month);setTxt('cTotal',c.total);
+    const cs=c.status||'unknown';badge(document.getElementById('cBadge'),cs==='online'?'在线':'离线',cs==='online'?'b-ok':'b-warn');
+    const p=d.presence||{};const home=(p.phone==='home'||p.tracker==='home');
+    setTxt('pPhone',p.phone==='home'?'在家':(p.phone==='not_home'?'外出':'--'));
+    setTxt('pTracker',p.tracker==='home'?'在家':(p.tracker==='not_home'?'外出':'--'));
+    badge(document.getElementById('pBadge'),home?'在家':'外出',home?'b-ok':'b-warn');
+    cachedDev=d.devices||{};renderDevices();
+    cachedNet=d.network||{};renderNet();
+  }catch(e){setTxt('freshTime','数据不可用');console.warn('BHA live load failed',e)}
+}
+applyConfig();loadLive();setInterval(loadLive,CFG.refreshMs||60000);
+</script>
+</body>
+</html>

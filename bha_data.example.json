@@ -1,0 +1,57 @@
+{
+  "updated": "2026-12-23 19:40:00",
+  "source": "BHA Collector (example data)",
+  "weather": { "temp": "22.5", "humidity": "65", "cond": "晴", "pressure": "1012" },
+  "indoor": { "temp": "24.0", "humidity": "52" },
+  "ha": { "total": 120, "available": 118, "unavailable": 1, "unknown": 1, "device_total": 35 },
+  "devices": {
+    "传感器": [
+      { "n": "示例温湿度传感器", "v": "24.0°C", "s": "ok", "e": "sensor.example_temp" }
+    ],
+    "开关": [
+      { "n": "示例开关 A", "v": "on", "s": "ok", "e": "switch.example_a" },
+      { "n": "示例开关 B", "v": "off", "s": "bad", "e": "switch.example_b" }
+    ],
+    "照明": [
+      { "n": "示例灯具", "v": "off", "s": "ok", "e": "light.example_lamp" }
+    ]
+  },
+  "nas": {
+    "load": [0.12, 0.15, 0.10],
+    "mem_total_gb": 16.0,
+    "mem_avail_gb": 9.2,
+    "disk_total_gb": 1000.0,
+    "disk_free_gb": 620.0,
+    "containers": 5
+  },
+  "network": {
+    "ax6s": {
+      "model": "Example Router",
+      "ip": "192.0.2.1",
+      "ssids": [
+        { "ssid": "Example-2.4G", "band": "2.4G", "ch": 6, "mode": "11ax" },
+        { "ssid": "Example-5G", "band": "5G", "ch": 149, "mode": "11ax" }
+      ]
+    },
+    "mesh": [
+      { "name": "示例 Mesh A", "did": "example-did-a", "ip": "192.0.2.11", "mac": "00:00:5E:00:53:01", "fw": "1.0.0", "role": "主", "ping": "1ms", "arp": "OK", "state": "在线" },
+      { "name": "示例 Mesh B", "did": "example-did-b", "ip": "192.0.2.12", "mac": "00:00:5E:00:53:02", "fw": "1.0.0", "role": "子", "ping": "2ms", "arp": "OK", "state": "在线" },
+      { "name": "示例 Mesh C", "did": "example-did-c", "ip": "192.0.2.13", "mac": "00:00:5E:00:53:03", "fw": "1.0.0", "role": "子", "ping": "2ms", "arp": "OK", "state": "在线" }
+    ],
+    "arp_total": 24,
+    "matched": [
+      { "n": "示例终端 A", "ip": "192.0.2.21", "mac": "00:00:5E:00:53:21", "st": "动态" },
+      { "n": "示例终端 B", "ip": "192.0.2.22", "mac": "00:00:5E:00:53:22", "st": "静态" }
+    ],
+    "note": "示例数据 · 请替换为实际采集结果",
+    "snapshot_at": "2026-12-23 19:40:00",
+    "assoc": [
+      { "ssid": "Example-5G", "mac": "00:00:5E:00:53:31", "dBm": -52, "rx": 12.4, "tx": 8.1, "ip": "192.0.2.31", "name": "示例无线终端" }
+    ],
+    "assoc_at": "2026-12-23 19:40:00"
+  },
+  "coffee": { "status": "online", "today": "2", "month": "38", "total": "412", "last_id": "EX-001", "raw": "" },
+  "presence": { "phone": "home", "tracker": "home" },
+  "bridge": "online",
+  "stale": "false"
+}

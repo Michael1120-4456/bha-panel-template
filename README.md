@@ -4,6 +4,10 @@
 
 深色、只读的 Home Assistant 总览面板模板。**零前端框架、零 CDN、零构建**，一个 HTML + 一个配置文件 + 一个示例数据文件即可运行，通过 HA 原生 `iframe` 卡片挂载。
 
+![示例数据渲染预览](preview-example.png)
+
+> 上图由 `bha_data.example.json`（全虚构值，RFC 5737 文档网段）渲染，不含任何真实家庭信息。
+
 ## 特性
 
 - **工具栏式交互**：搜索栏、全选、只看注意/异常、状态标签、CSV 导出、分区清晰
@@ -58,6 +62,7 @@ bash deploy.sh              # 查看将备份哪些文件
 ## 隐私与许可
 
 - 模板不含任何真实家庭地址、坐标、内网 IP、MAC、SSID、设备名或账号凭据。
+- `check_template.py` 只检查模板静态文件；运行产生的 `bha_data.json` 含真实家庭数据，已加入 `.gitignore`，**请勿提交到公开仓**。
 - 地图底图使用高德公开瓦片服务；如不希望外部请求，可替换 `ha_map.html` 的瓦片 URL 或将 `features.map` 设为 `false`。
 - 面板本身只读，不采集、不上传任何数据；采集器由用户自行提供。
 - MIT License，见 `LICENSE`。

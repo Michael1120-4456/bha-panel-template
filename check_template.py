@@ -3,15 +3,15 @@
 import json, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-# 真实家庭信息黑名单（上架公开仓库前必须为零命中）
-BLACKLIST = [
-    '李麥克', '李麦克', '雅居樂', '雅居乐', '中山三鄉', '中山三乡', '三鄉鎮', '三乡镇',
-    '儿童房', '儿童房(网关)', '主卧', '二楼', '极空间', 'Z4', 'Redmi AX6S', 'AX6S',
-    'AX3000T', '小米17', '自由自在', 'POPO', 'TOPO Lee', 'ShellClash', 'Macvlan',
-    '0320270043554195', '0320270335751543', '192.168.6.', '192.168.1.2',
-    '22.342939', '113.458990', 'PikPak', 'MiBuddy', 'Oh My Sage', 'WorkBuddy',
-    'kafree', 'OpenClash', 'Redmi MAX', 'narwa',
-]
+# 通用隐私正则（黑名单不放任何真实家庭字符串，避免反向泄露）
+PRIVACY_PATTERNS = {
+    'PRIVATE_IP': r'\b(?:192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)\b',
+    'REAL_MAC': r'\b(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\b',
+    'LONG_ID': r'\b\d{9,}\b',
+    'REAL_COORD': r'\b2[0-4]\.\d{4,}\s*,\s*11[0-5]\.\d{4,}\b',
+}
+EXAMPLE_MAC = re.compile(r'^00:00:5E:00:53:[0-9A-Fa-f]{2}$')
+EXAMPLE_COORD = '22.515952,113.947561'  # 深圳小米大厦公开地标示例
 TEXT_FILES = ['bha_panel.html', 'ha_map.html', 'bha_config.js',
               'bha_data.example.json', 'deploy.sh', 'README.md', 'LICENSE']
 REQUIRED_JSON = [
@@ -19,7 +19,7 @@ REQUIRED_JSON = [
     'indoor.temp', 'indoor.humidity', 'ha.available', 'ha.total', 'ha.unavailable',
     'ha.unknown', 'devices', 'nas.containers', 'nas.load', 'nas.mem_total_gb',
     'nas.mem_avail_gb', 'nas.disk_total_gb', 'nas.disk_free_gb',
-    'network.ax6s.model', 'network.ax6s.ssids', 'network.mesh',
+    'network.gateway.model', 'network.gateway.ssids', 'network.mesh',
     'network.arp_total', 'network.matched', 'network.assoc',
     'coffee.status', 'coffee.today', 'coffee.month', 'coffee.total',
     'presence.phone', 'presence.tracker',
@@ -32,10 +32,15 @@ def check_privacy():
         if not os.path.isfile(p):
             findings.append(f'MISSING_FILE {fn}'); continue
         s = open(p, encoding='utf-8').read()
-        for kw in BLACKLIST:
-            for m in re.finditer(re.escape(kw), s):
+        for name, pat in PRIVACY_PATTERNS.items():
+            for m in re.finditer(pat, s):
+                val = m.group(0)
+                if name == 'REAL_MAC' and EXAMPLE_MAC.fullmatch(val):
+                    continue
+                if name == 'REAL_COORD' and val.replace(' ', '') == EXAMPLE_COORD:
+                    continue
                 line = s[:m.start()].count('\n') + 1
-                findings.append(f'PRIVACY {fn}:{line} 命中 {kw!r}')
+                findings.append(f'PRIVACY {fn}:{line} {name} {val!r}')
 
 def check_json():
     p = os.path.join(ROOT, 'bha_data.example.json')

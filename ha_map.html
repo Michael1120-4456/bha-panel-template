@@ -30,7 +30,7 @@ body{margin:0;background:#0f1115;color:#e8eaed;font-family:-apple-system,"Segoe 
     <div class="tag" id="mTag">示例地图</div>
     <h1 id="mTitle">位置示意</h1>
     <div class="addr" id="mAddr">示例地址 · 请替换为实际地址</div>
-    <div class="coord" id="mCoord">0.000000°N, 0.000000°E</div>
+    <div class="coord" id="mCoord">22.515952°N, 113.947561°E</div>
   </div>
   <div id="ctrl"><button onclick="zoom(1)">＋</button><button onclick="zoom(-1)">−</button></div>
   <div id="marker"><div class="pulse"></div><div class="pin">📍</div><div class="lbl" id="mLabel">示例位置</div></div>
@@ -39,7 +39,7 @@ body{margin:0;background:#0f1115;color:#e8eaed;font-family:-apple-system,"Segoe 
 <script>
 // 配置来自 bha_config.js 的 map 段；未加载时用示例值。
 var M = (window.BHA_CONFIG && window.BHA_CONFIG.map) || {};
-var LAT = Number(M.lat || 31.230416), LON = Number(M.lon || 121.473701), z = Number(M.zoom || 13);
+var LAT = Number(M.lat || 22.515952), LON = Number(M.lon || 113.947561), z = Number(M.zoom || 15);
 var map = document.getElementById('map'), marker = document.getElementById('marker');
 function set(id, v){ var el=document.getElementById(id); if(el && v) el.textContent=v; }
 set('mTag', M.tag); set('mTitle', M.title); set('mAddr', M.address); set('mCoord', M.coord); set('mLabel', M.label);

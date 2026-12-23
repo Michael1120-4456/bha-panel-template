@@ -87,7 +87,7 @@ body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;backgroun
 </div>
 <div class="tabs">
 <div class="tab active" onclick="switchTab('main',this)">总览</div>
-<div class="tab" onclick="switchTab('devices',this)">设备（按类型）</div>
+<!-- 第二页「设备（按类型）」待后续开发，暂隐藏入口与页面 -->
 <div class="tab" onclick="switchTab('trend',this)">趋势</div>
 </div>
 
@@ -146,7 +146,7 @@ body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;backgroun
 <div class="alert" id="alertBar"></div>
 </div>
 
-<div id="devices" class="page">
+<div id="devices" class="page" style="display:none">
 <div class="toolbar">
 <input id="devSearch" placeholder="搜索设备 / 实体 ID" oninput="renderDevices()">
 <button id="devBadBtn" onclick="toggleDevBad()">只看异常</button>
@@ -300,7 +300,7 @@ let cachedNet={},arpOpen=false,assocOpen=false;
 function toggleArp(){arpOpen=!arpOpen;document.getElementById('arpList').style.display=arpOpen?'':'none';document.getElementById('arpToggle').textContent=(arpOpen?'收起':'展开')+' ARP 匹配';renderArp()}
 function toggleAssoc(){assocOpen=!assocOpen;document.getElementById('assocList').style.display=assocOpen?'':'none';document.getElementById('assocToggle').textContent=(assocOpen?'收起':'展开')+' WiFi 关联';renderAssoc()}
 function renderNet(){
-  const n=cachedNet||{},nodes=n.mesh||[],ssids=(n.ax6s&&n.ax6s.ssids)||[];
+  const n=cachedNet||{},nodes=n.mesh||[],ssids=(n.gateway&&n.gateway.ssids)||[];
   const ok=nodes.filter(x=>x.state==='在线').length;
   badge(document.getElementById('netBadge'),ok+'/'+nodes.length+' 在线',ok===nodes.length?'b-ok':'b-warn');
   setTxt('netHint',n.note||'按 bha_data.json 动态渲染');
@@ -309,7 +309,7 @@ function renderNet(){
     '<div class="meta">'+esc(x.role)+' · '+esc(x.ip)+' · ping '+esc(x.ping)+' · ARP '+esc(x.arp||'—')+'</div></div>'+
     '<span class="badge b-info">'+esc(x.fw||'')+'</span></div>').join('');
   document.getElementById('ssidChips').innerHTML=ssids.map(x=>'<span class="badge b-info">'+esc(x.ssid)+' · '+esc(x.band)+' ch'+esc(x.ch)+' '+esc(x.mode)+'</span>').join('')+
-    '<span class="badge b-ok">'+esc((n.ax6s&&n.ax6s.model)||'Router')+' · ARP '+esc(n.arp_total||0)+' 条</span>';
+    '<span class="badge b-ok">'+esc((n.gateway&&n.gateway.model)||'Router')+' · ARP '+esc(n.arp_total||0)+' 条</span>';
   setTxt('arpCount',(n.matched||[]).length+' 台匹配');
   renderArp();renderAssoc();renderTopoStatus(nodes);
 }

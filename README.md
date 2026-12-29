@@ -68,3 +68,12 @@ bash deploy.sh              # 查看将备份哪些文件
 - 示例坐标取公开地标「小米深圳大厦」（`22.515952, 113.947561`），与任何真实家庭地址无关。
 - 面板本身只读，不采集、不上传任何数据；采集器由用户自行提供。
 - MIT License，见 `LICENSE`。
+
+## 支持 / Support
+
+若这个模板对你有帮助，可自愿支持后续维护（纯支持，不绑定任何功能，模板完全免费）：
+
+- 爱发电 / Afdian：https://afdian.com/a/tzl8693
+- Ko-fi：https://ko-fi.com/tzl8693
+
+If this template is useful, you may voluntarily support maintenance — no features are gated behind donations.
